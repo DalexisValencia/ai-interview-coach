@@ -1,8 +1,9 @@
 import main_header
 import run_interview
-from ai_evaluator import AIEvaluator
+from evaluator_factory import create_evaluator
+from report import show_report
 
-evaluator = AIEvaluator()
+evaluator = create_evaluator()
 
 def choose_interview():
     print("Choose an interview")
@@ -44,7 +45,8 @@ def main():
     print()
 
     answers = run_interview.run_interview(interview_type, evaluator)
-
+    show_report(answers)
+    
     print()
     print("=" * 40)
     print("          INTERVIEW COMPLETE")
@@ -53,6 +55,7 @@ def main():
 
     print("Your answers were:")
     print(len(answers))
+    
 
 if __name__ == "__main__":
     main()

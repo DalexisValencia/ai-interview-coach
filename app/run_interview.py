@@ -20,17 +20,41 @@ def run_interview(interview_type, evaluator):
         except Exception as error:
             print()
             print("Something wenrt wrong while evaluating tour answer.")
-
-        answers.append({
-            "question": question,
-            "answer": answer,
-            "feedback": feedback
-        })
+        
+        evaluation = evaluator.evaluate(question, answer)
 
         print()
         print("AI FEEDBACK")
         print("-" * 40)
         print(feedback)
+        print(f"Grammar:       {evaluation.grammar}/10")
+        print(f"Vocabulary:    {evaluation.vocabulary}/10")
+        print(f"Clarity:       {evaluation.clarity}/10")
+        print(f"Fluency:       {evaluation.fluency}/10")
+        print(f"Relevance:     {evaluation.relevance}/10")
+        
+        print()
+        print("Strengths:")
+        
+        for strength in evaluation.strengths:
+            print(f"- {strength}")
+        
+        print()
+        print("Areas to improve:")
+        
+        for improvement in evaluation.improvements:
+            print(f" -{improvement}")
+            
+        print()
+        print("Better answer")
+        print(evaluation.better_answer)
+
         print("-" * 40)
+        
+        answers.append({
+            "question": question,
+            "answer": answer,
+            "evaluation": evaluation
+        })
 
     return answers

@@ -1,8 +1,5 @@
-from dotenv import load_dotenv
 import os
-from openai import OpenAI
-
-load_dotenv()
+from openai import OpenAI, RateLimitError
 
 class AIEvaluator:
     def __init__(self):
@@ -50,11 +47,20 @@ class AIEvaluator:
     improvements
     better_answer
     """
-
-        response = self.client.responses.create(
-            model="gpt-5.6",
-            input=prompt,
-        )
-        print(response, "response")
-        return response.output_text
+    
+        try:
+            response = self.client.responses.create(
+                model="gpt-5.6",
+                input=prompt,
+            )
+            print(response, "response")
+            return response.output_text
+        except RateLimitError:
+            return {
+                "error": True,
+                "message": (
+                    "The AI service is currently unavailable ",
+                    "becasuse there are no available API credits"
+                )
+            }
     
