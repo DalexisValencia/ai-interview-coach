@@ -1,27 +1,36 @@
-from models import Evaluation
+from models import InterviewSession
 
-def calculate_average(evaluations):
-    total = 0
+def calculate_average(session: InterviewSession) -> float:
+    if not session.answers:
+        return 0.0
     
-    for evaluation in evaluations:
-        total += (
+    total = 0
+    score_count = 0
+    
+    for answer in session.answers:
+        evaluation = answer.evaluation
+        
+        scores = (
             evaluation.grammar + 
             evaluation.vocabulary +
             evaluation.clarity +
             evaluation.fluency +
             evaluation.relevance
         )
+        
+        total += sum(scores)
+        score_count += len(scores)
     
-    return  total / (len(evaluations) * 5)
+    return  total / score_count if score_count > 0 else 0.0
 
-def show_report(answers):
+def show_report(session: InterviewSession):
     # This is called a list comprehension
-    evaluations = [
-        item["evaluation"]
-        for item in answers
-    ]
+    # evaluations = [
+    #    item["evaluation"]
+    #    for item in answers
+    # ]
     
-    average = calculate_average(evaluations)
+    average = calculate_average(session)
     
     print()
     print("=" * 40)
@@ -29,13 +38,19 @@ def show_report(answers):
     print("=" * 40)
     print()
     
+    print(f"Interview type: {session.interview_type}")
     print(f"Overall score:  {average: .1f}/10")
-    print()
     
-    print("Question scores: ")
-    print()
+    if not session.answers:
+        print("No answers were provided.")
+        return
     
-    for index, evaluation in enumerate(evaluations, start=1):
+    print(f"Overall score:  {calculate_average(session):.1f}/10")
+    print("\nQuestion scores:")
+    
+    for index, answer in enumerate(session.answers, start=1):
+        evaluation = answer.evaluation
+        
         question_average = (
             evaluation.grammar
             + evaluation.vocabulary
