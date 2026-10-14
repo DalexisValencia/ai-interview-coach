@@ -9,21 +9,23 @@ def calculate_average(session: InterviewSession) -> float:
     
     for answer in session.answers:
         evaluation = answer.evaluation
-        
+        # When you use AI, please be careful with this report.
+        # Reorganize the function to maintain clear responsabilities.
         scores = (
-            evaluation.grammar + 
-            evaluation.vocabulary +
-            evaluation.clarity +
-            evaluation.fluency +
+            evaluation.grammar, 
+            evaluation.vocabulary,
+            evaluation.clarity,
+            evaluation.fluency,
             evaluation.relevance
         )
         
         total += sum(scores)
         score_count += len(scores)
-    
+        
     return  total / score_count if score_count > 0 else 0.0
 
 def show_report(session: InterviewSession):
+    
     # This is called a list comprehension
     # evaluations = [
     #    item["evaluation"]
@@ -44,8 +46,7 @@ def show_report(session: InterviewSession):
     if not session.answers:
         print("No answers were provided.")
         return
-    
-    print(f"Overall score:  {calculate_average(session):.1f}/10")
+
     print("\nQuestion scores:")
     
     for index, answer in enumerate(session.answers, start=1):
