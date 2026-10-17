@@ -1,9 +1,14 @@
 import json
 import os
 
-from openai import OpenAI, RateLimitError
-from models import Evaluation
 from dotenv import load_dotenv
+from openai import (
+    OpenAI,
+    APIError,
+    APIConnectionError,
+    RateLimitError,
+)
+from models import Evaluation
 
 load_dotenv()
 
@@ -70,7 +75,29 @@ class AIEvaluator:
                 input=prompt,
             )
             
+        except RateLimitError as error:
+            raise RuntimeError(
+                "The AI service rate limit was reached or "
+                "the API quota is unavailable. Check your "
+                "API usage and billing settings."
+            ) from error
+        
+        except APIConnectionError as error:
+            raise RuntimeError(
+                "Could not connect to the AI service. "
+                "Check your internet connection and try again."
+            ) from error
+            
+        except APIError as error:
+            raise RuntimeError(
+                "The AI service returned an API error. "
+                "Please try again later."
+            ) from error
+            
+        try:
+            
             data = json.loads(response.output_text)
+            
             return Evaluation(
                 grammar=data["grammar"],
                 vocabulary=data["vocabulary"],
@@ -82,9 +109,10 @@ class AIEvaluator:
                 better_answer=data["better_answer"]
             )
             # Evaluation(**data) --- IGNORE ---
-        except RateLimitError:
+        
+        except (json.JSONDecodeError, KeyError, TypeError) as error:
             raise RuntimeError(
-                "The AI service is currently unavailable "
-                "becasuse there are no available API credits"
+                "The AI service returned an invalid evaluation. "
+                "Please try again."
             )
     

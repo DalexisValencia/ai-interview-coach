@@ -1,3 +1,7 @@
+from pathlib import Path
+
+from audio_recorder import AudioRecorder
+from audio_transcriber import AudioTranscriber
 from interview_service import InterviewService
 from models import InterviewSession
 from questions import QUESTIONS
@@ -25,11 +29,51 @@ def _show_feedback(answer) -> None:
     print("\nA more natural answer:")
     print(evaluation.better_answer)
     print("-" * 40)
+    
+def _get_response() -> str:
+    while True:
+        print("\nHow would you like to answer?")
+        print("1. Type your answer")
+        print("2. Use an audio recording")
+        
+        choice = input("Choose an option (1 or 2): ").strip()
+        
+        if choice == "1":
+            response = input("> ").strip()
+            
+            if response:
+                return response
+            
+            print("Your answer cannot be empty")
+            
+        elif choice == "2":
+            recorder = AudioRecorder()
+            transcriber = AudioTranscriber()
+            audio_path: Path | None = None
+            
+            try:
+                audio_path = recorder.record()
+                print("Transcribing your answer...")
+                response = transcriber.transcribe(audio_path)
+                
+                print(f"\nTranscript: {response}")
+                return response
+            
+            finally:
+                if audio_path is not None:
+                    audio_path.unlink(missing_ok=True) # We remove the temp audio file
+        else:
+            print("Invalid option. Please choose 1 or 2.")
 
 def run_interview(
     interview_type: str, 
     service: InterviewService,
 ) -> InterviewSession:
+    
+    if interview_type not in QUESTIONS:
+        raise ValueError(
+            f"Unknown interview type: {interview_type}"
+        )
     
     questions = QUESTIONS[interview_type]
     
@@ -49,19 +93,17 @@ def run_interview(
         print()
         print(f'"{question}"')
 
-        response = input("> ").strip()
+        response = _get_response()
         
-        while not response:
-            print("Your answer cannot be empty. Please try again.")
-            response = input("> ").strip()
-
-        print("Evaluating your answer...")
-
-        try: 
+        try:
+            print("\nEvaluating your answer...")
             answer = service.process_answers(question, response)
-        except RuntimeError  as error:
-            print(f"\nEvaluation failed: {error}")
-            print("The interview will end with the answers completed so far.")
+        except (RuntimeError, OSError) as error:
+            print(f"\nInterview step failed: {error}")
+            print(
+                "The interview will end with the answers "
+                "completed so far."
+            )
             return session
 
         session.answers.append(answer)
