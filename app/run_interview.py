@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from audio_recorder import AudioRecorder
-from audio_transcriber import AudioTranscriber
+from whisper_transcriber import WhisperTranscriber
 from interview_service import InterviewService
 from models import InterviewSession
 from questions import QUESTIONS
@@ -48,7 +48,7 @@ def _get_response() -> str:
             
         elif choice == "2":
             recorder = AudioRecorder()
-            transcriber = AudioTranscriber()
+            transcriber = WhisperTranscriber()
             audio_path: Path | None = None
             
             try:
