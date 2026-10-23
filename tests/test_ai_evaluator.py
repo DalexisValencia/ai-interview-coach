@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 APP_DIR = Path(__file__).resolve().parents[1] / "app"
 sys.path.insert(0, str(APP_DIR))
 
-from ai_evaluator import AIEvaluator
+from evaluation.ai_evaluator import AIEvaluator
 from openai import APIConnectionError, RateLimitError
 
 class TestAIEvaluatorErrors(unittest.TestCase):

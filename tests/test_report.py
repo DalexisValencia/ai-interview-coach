@@ -9,8 +9,8 @@ from pathlib import Path
 APP_DIR = Path(__file__).resolve().parents[1] / "app"
 sys.path.insert(0, str(APP_DIR))
 
-from models import Answer, Evaluation, InterviewSession
-from report import calculate_average, show_report
+from interview.models import Answer, Evaluation, InterviewSession
+from report.report import calculate_average, show_report
 
 class TestCalculateAverage(unittest.TestCase):
 

@@ -8,7 +8,7 @@ from unittest.mock import Mock
 APP_DIR = Path(__file__).resolve().parents[1] / "app"
 sys.path.insert(0, str(APP_DIR))
 
-from audio_transcriber import AudioTranscriber
+from audio.audio_transcriber import AudioTranscriber
 
 
 class TestAudioTranscriber(unittest.TestCase):
