@@ -1,4 +1,4 @@
-from models import InterviewSession
+from interview.models import InterviewSession
 
 def calculate_average(session: InterviewSession) -> float:
     if not session.answers:

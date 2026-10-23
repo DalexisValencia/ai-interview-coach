@@ -1,8 +1,8 @@
 import os
 
-from ai_evaluator import AIEvaluator
-from evaluator import Evaluator
-from mock_evaluator import MockEvaluator 
+from evaluation.ai_evaluator import AIEvaluator
+from evaluation.evaluator import Evaluator
+from evaluation.mock_evaluator import MockEvaluator 
 
 # This function creates an evaluator 
 # object based on the value of the USE_MOCK_AI environment variable.

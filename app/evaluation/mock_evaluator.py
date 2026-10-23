@@ -1,4 +1,4 @@
-from models import Evaluation
+from interview.models import Evaluation
 
 class MockEvaluator:
     def evaluate(self, question, answer):

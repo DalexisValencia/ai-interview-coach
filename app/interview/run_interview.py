@@ -1,10 +1,10 @@
 from pathlib import Path
 
-from audio_recorder import AudioRecorder
-from whisper_transcriber import WhisperTranscriber
-from interview_service import InterviewService
-from models import InterviewSession
-from questions import QUESTIONS
+from audio.audio_recorder import AudioRecorder
+from audio.whisper_transcriber import WhisperTranscriber
+from interview.interview_service import InterviewService
+from interview.models import InterviewSession
+from interview.questions import QUESTIONS
 
 def _show_feedback(answer) -> None:
     evaluation = answer.evaluation

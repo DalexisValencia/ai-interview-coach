@@ -1,5 +1,5 @@
 from typing import Protocol
-from models import InterviewSession
+from interview.models import InterviewSession
 
 # Every object that wants to act as a session repository
 # must provide these operations. This is called a "protocol" in Python.

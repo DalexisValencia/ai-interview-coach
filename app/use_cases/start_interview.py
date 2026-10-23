@@ -1,7 +1,7 @@
-from question_repository import QuestionRepository
-from evaluator import Evaluator
-from models import InterviewSession
-from questions import QUESTIONS
+from history.question_repository import QuestionRepository
+from evaluation.evaluator import Evaluator
+from interview.models import InterviewSession
+from interview.questions import QUESTIONS
 
 class  StartInterview:
     

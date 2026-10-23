@@ -1,6 +1,6 @@
-from evaluator import Evaluator
-from models import Answer, InterviewSession
-from questions import QUESTIONS
+from evaluation.evaluator import Evaluator
+from interview.models import Answer, InterviewSession
+from interview.questions import QUESTIONS
 
 # This class is responsible for running the interview and collecting the answers.
 

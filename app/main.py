@@ -1,10 +1,10 @@
 from dotenv import load_dotenv
 
-from evaluator_factory import create_evaluator
-from interview_service import InterviewService
+from evaluation.evaluator_factory import create_evaluator
+from interview.interview_service import InterviewService
 from main_header import show_header
-from run_interview import run_interview
-from report import show_report
+from interview.run_interview import run_interview
+from reports.report import show_report
 
 def choose_interview():
     print("Choose an interview")

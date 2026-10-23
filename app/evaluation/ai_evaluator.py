@@ -8,7 +8,7 @@ from openai import (
     APIConnectionError,
     RateLimitError,
 )
-from models import Evaluation
+from interview.models import Evaluation
 
 load_dotenv()
 

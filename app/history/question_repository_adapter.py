@@ -1,5 +1,5 @@
-from question_repository import QuestionRepository
-from questions import QUESTIONS
+from history.question_repository import QuestionRepository
+from interview.questions import QUESTIONS
 
 class StaticQuestionsRepository:
     def get_questions(
