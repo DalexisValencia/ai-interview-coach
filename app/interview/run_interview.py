@@ -30,7 +30,9 @@ def _show_feedback(answer) -> None:
     print(evaluation.better_answer)
     print("-" * 40)
     
-def _get_response() -> str:
+def _get_response(
+        transcriber: WhisperTranscriber,
+    ) -> str:
     while True:
         print("\nHow would you like to answer?")
         print("1. Type your answer")
@@ -48,7 +50,6 @@ def _get_response() -> str:
             
         elif choice == "2":
             recorder = AudioRecorder()
-            transcriber = WhisperTranscriber()
             audio_path: Path | None = None
             
             try:
@@ -87,13 +88,15 @@ def run_interview(
         answers=[]
     )
     
+    transcriber = WhisperTranscriber()
+    
     for index, question in enumerate(questions, start=1): #enumerate: Convert a tuple in a number
         print()
         print(f"Question {index}/{len(questions)}") #Len: return the number of item in a list
         print()
         print(f'"{question}"')
 
-        response = _get_response()
+        response = _get_response(transcriber)
         
         try:
             print("\nEvaluating your answer...")

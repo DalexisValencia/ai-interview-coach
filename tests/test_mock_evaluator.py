@@ -8,7 +8,7 @@ APP_DIR = Path(__file__).resolve().parents[1] / "app"
 sys.path.insert(0, str(APP_DIR))
 
 from evaluation.mock_evaluator import MockEvaluator
-from models import Evaluation
+from interview.models import Evaluation
 
 
 class TestMockEvaluator(unittest.TestCase):

@@ -1,3 +1,4 @@
+# run test = python -m unittest discover -s tests -v
 import sys
 import unittest
 from pathlib import Path
@@ -11,7 +12,7 @@ from openai import APIConnectionError, RateLimitError
 
 class TestAIEvaluatorErrors(unittest.TestCase):
     def setUp(self):
-        with patch("ai_evaluator.OpenAI"):
+        with patch("evaluation.ai_evaluator.OpenAI"):
             self.evaluator = AIEvaluator.__new__(AIEvaluator)
             self.evaluator.client = Mock();
     

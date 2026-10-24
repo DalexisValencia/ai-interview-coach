@@ -6,12 +6,7 @@ from pathlib import Path
 
 class WhisperTranscriber:
     def __init__(self):
-        self.transcriber = WhisperModel(
-            "tiny.en",
-            device="cpu",
-            compute_type="int8",
-            cpu_threads=2
-        )
+        self.transcriber = WhisperModel | None = None
         
         self.supported_formats = {
             ".flac",
@@ -24,11 +19,20 @@ class WhisperTranscriber:
             ".wav",
             ".webm",
         }
+    
+    def _get_transcriber(self) -> WhisperModel:
+        if self.transcribe is None:
+            self.transcriber = WhisperModel(
+                "tiny.en",
+                device="cpu",
+                compute_type="int8",
+                cpu_threads=2,
+            )
         
-    def transcribe(self, audio_path) -> str:
+        return self.transcriber
+        
+    def transcribe(self, audio_path:str | Path) -> str:
         path = Path(audio_path)
-        print(path)
-       
         
         if not path.is_file():
             raise FileNotFoundError(
@@ -43,7 +47,9 @@ class WhisperTranscriber:
         print("Transcribing audio...")
         
         try:
-            segments, info = self.transcriber.transcribe(
+            transcribre = self.transcriber()
+            
+            segments, info = transcribre.transcribe(
                 str(audio_path),
                 language="en",
                 beam_size=1,
@@ -56,11 +62,23 @@ class WhisperTranscriber:
             )
         
             print(f"\nDetected language: {info.language}")
-            print(f"Transcript {transcript or '[No speech detected]'}")  
+            print(f"Transcript {transcript or '[No speech detected]'}")
+            
+            if not transcript:
+                raise RuntimeError(
+                    "No speech could be transcribed from the audio."
+                )
             
             return transcript
+            
+        except RuntimeError:
+            # print(error)
+            raise
+        
         except Exception as error:
-            print(error)
+            raise RuntimeError(
+                "Transcription failed. Please try recording again."
+            ) from error
         
         
         
