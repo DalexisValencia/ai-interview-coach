@@ -4,7 +4,8 @@ from audio.audio_recorder import AudioRecorder
 from audio.whisper_transcriber import WhisperTranscriber
 from interview.interview_service import InterviewService
 from interview.models import InterviewSession
-from interview.questions import QUESTIONS
+from interview.interview_config import InterviewConfig
+from interview.question_selector import QuestionSelector
 
 def _show_feedback(answer) -> None:
     evaluation = answer.evaluation
@@ -67,10 +68,55 @@ def _get_response(
             print("Invalid option. Please choose 1 or 2.")
 
 def run_interview(
-    interview_type: str, 
+    config: InterviewConfig,
     service: InterviewService,
 ) -> InterviewSession:
     
+    selector = QuestionSelector()
+    
+    try: 
+        questions = selector.select(config)
+    except ValueError as error:
+        print(f"\nUnable to start the interview {error}")
+        return InterviewSession(
+            interview_type=config.category,
+            answers=[],
+        )
+    
+    session = InterviewSession(
+        interview_type= config.category,
+        answers=[]
+    )
+    
+    transcriber = WhisperTranscriber()
+    
+    for index, question in enumerate(questions, start=1): #enumerate: Convert a tuple in a number
+            print()
+            print(f"Question {index}/{len(questions)}") #Len: return the number of item in a list
+            print()
+            print(f'"{question.text}"')
+    
+            response = _get_response(transcriber)
+            
+            try:
+                print("\nEvaluating your answer...")
+                answer = service.process_answers(
+                    question.text,
+                    response
+                )
+            except (RuntimeError, OSError) as error:
+                print(f"\nInterview step failed: {error}")
+                print(
+                    "The interview will end with the answers "
+                    "completed so far."
+                )
+                return session
+    
+            session.answers.append(answer)
+            _show_feedback(answer)
+    
+    
+    """
     if interview_type not in QUESTIONS:
         raise ValueError(
             f"Unknown interview type: {interview_type}"
@@ -88,28 +134,9 @@ def run_interview(
         answers=[]
     )
     
-    transcriber = WhisperTranscriber()
     
-    for index, question in enumerate(questions, start=1): #enumerate: Convert a tuple in a number
-        print()
-        print(f"Question {index}/{len(questions)}") #Len: return the number of item in a list
-        print()
-        print(f'"{question}"')
-
-        response = _get_response(transcriber)
-        
-        try:
-            print("\nEvaluating your answer...")
-            answer = service.process_answers(question, response)
-        except (RuntimeError, OSError) as error:
-            print(f"\nInterview step failed: {error}")
-            print(
-                "The interview will end with the answers "
-                "completed so far."
-            )
-            return session
-
-        session.answers.append(answer)
-        _show_feedback(answer)
+    
+    
+    """
 
     return session

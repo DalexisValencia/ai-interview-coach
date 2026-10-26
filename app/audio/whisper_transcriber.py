@@ -1,12 +1,18 @@
 # python -m pip install faster-whisper 
-# python -m pip show faster-whisper av
+# python -m pip install "av<19"
 
 from faster_whisper import WhisperModel
 from pathlib import Path
 
 class WhisperTranscriber:
     def __init__(self):
-        self.transcriber = WhisperModel | None = None
+        # self.transcriber: WhisperModel | None = None
+        self.transcriber = WhisperModel(
+            "tiny.en",
+            device="cpu",
+            compute_type="int8",
+            cpu_threads=2
+        )
         
         self.supported_formats = {
             ".flac",
@@ -47,7 +53,8 @@ class WhisperTranscriber:
         print("Transcribing audio...")
         
         try:
-            transcribre = self.transcriber()
+            # transcribre = self._get_transcriber()
+            transcribre = self.transcriber
             
             segments, info = transcribre.transcribe(
                 str(audio_path),
@@ -71,14 +78,13 @@ class WhisperTranscriber:
             
             return transcript
             
-        except RuntimeError:
-            # print(error)
+        except Exception as error:
+            print(error)
             raise
-        
+
         except Exception as error:
             raise RuntimeError(
                 "Transcription failed. Please try recording again."
             ) from error
-        
         
         
