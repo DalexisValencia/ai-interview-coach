@@ -2,7 +2,7 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from app.interview.models import Answer, Evaluation, InterviewSession
+from interview.models import Answer, Evaluation, InterviewSession
 
 class JsonSessionRepository:
     def __init__(self, file_path: Path | None = None) -> None:
