@@ -1,351 +1,178 @@
 # AI Interview Coach
 
-A Python command-line application for practicing job interviews and
-improving English answers. The first phase supports technical,
-behavioral, and leadership questions, evaluates each answer through a
-configurable evaluator, and generates a summary report.
+A Python command-line application for practicing job interviews, improving spoken English, and reviewing performance over time. The current version supports configurable interview sessions, local audio transcription, AI or mock evaluation, feedback reports, and persistent interview history.
 
-## 1. Python setup and running the project
+## Features
 
-### Prerequisites
+- **Interview configuration:** choose a technical, behavioral, or leadership interview, select a difficulty level (junior, mid, or senior), and configure the number of questions available in the question bank.
+- **Answer evaluation:** assess grammar, vocabulary, clarity, fluency, and relevance; receive strengths, improvement suggestions, and a stronger sample answer.
+- **AI and mock modes:** switch between the real AI evaluator and predictable mock feedback using an environment variable.
+- **Audio transcription:** transcribe recorded English answers locally with `faster-whisper`, configured for CPU use and limited memory.
+- **Session reports:** review answer-level feedback and an overall summary.
+- **Persistent history:** save completed sessions as JSON, list previous interviews, and reopen a saved report.
+- **Automated tests:** test important behavior with Python's built-in `unittest` framework.
 
--   Python 3.12 or newer is recommended for this project. The original
-    development environment used Python 3.14.6.
--   VS Code or another editor.
--   An OpenAI API key only if you want to use the real AI evaluator.
-    Mock mode does not require an API key or API credits.
+> **Current limitation:** the question bank is still small. The requested number of questions cannot exceed the number of questions available for the selected category and difficulty until the bank is expanded.
 
-### Open the project
+## Requirements
 
-Open the project root folder in your editor. The Python application
-files are inside the `app/` directory.
+- Python 3.12 or newer (the development environment used Python 3.14.6).
+- Windows PowerShell instructions are shown below; adapt activation commands for your operating system.
+- An OpenAI API key and available API billing/credits only when using the real AI evaluator.
+- Audio transcription dependencies and a compatible local model when using the audio feature.
 
-Expected high-level structure:
+## Setup
 
-``` text
-ai-interview-coach/
-├── app/
-│   ├── main.py
-│   ├── main_header.py
-│   ├── questions.py
-│   ├── run_interview.py
-│   ├── interview_service.py
-│   ├── models.py
-│   ├── evaluator.py
-│   ├── evaluator_factory.py
-│   ├── mock_evaluator.py
-│   ├── ai_evaluator.py
-│   └── report.py
-├── .env
-└── .gitignore
-```
+Run these commands from the project root:
 
-The project also contains experimental repository and use-case modules.
-They are not currently part of the main CLI execution path.
-
-### Create and activate a virtual environment
-
-Run these commands from the project root in PowerShell:
-
-``` powershell
+```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install openai python-dotenv faster-whisper
 ```
 
-If PowerShell blocks activation, you can invoke the environment's Python
-directly instead:
+Install any additional packages listed in your project's dependency file, if present. In VS Code, select `.venv\Scripts\python.exe` as the interpreter.
 
-``` powershell
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-```
+### Environment configuration
 
-Install the dependencies used by the application:
+Create a `.env` file in the project root. Keep it private and do not commit it.
 
-``` powershell
-python -m pip install openai python-dotenv
-```
+For local development without API usage:
 
-If VS Code is being used, select `.venv\Scripts\python.exe` as the
-Python interpreter.
-
-### Configure environment variables
-
-Create a `.env` file in the project root. Do not commit this file or
-share it publicly.
-
-For local development, start with mock mode:
-
-``` dotenv
+```dotenv
 USE_MOCK_AI=true
 ```
 
-With `USE_MOCK_AI=true`, the application uses `MockEvaluator`, which
-returns predictable sample feedback without making an API request.
+For real AI evaluation:
 
-To use the real AI evaluator, configure:
-
-``` dotenv
+```dotenv
 USE_MOCK_AI=false
 OPENAI_API_KEY=replace_with_your_own_api_key
 ```
 
-Use your own API key and keep it private. ChatGPT subscriptions and API
-billing are separate; real API requests require an API account with
-available billing/credits.
+Mock mode does not require an API key or API credits. A ChatGPT subscription and OpenAI API billing are separate.
 
-### Important entry-point check before running
+## Run the application
 
-In the version of `app/main.py` reviewed for this README, the bottom of
-the file calls `testing_env()` instead of `main()`. The `testing_env()`
-function prints an environment variable and should not be used as the
-application entry point.
+From the project root, run:
 
-Before running the interview application, make sure the bottom of
-`app/main.py` is:
-
-``` python
-if __name__ == "__main__":
-    main()
+```powershell
+$env:PYTHONPATH = "app"
+python app/main.py
 ```
 
-Remove the temporary `testing_env()` function, especially its
-environment-variable print statement. Never print or log API keys.
+The main menu lets you start a new interview, view saved interview history, or exit. During a new interview, follow the prompts to choose the interview configuration and answer each question. At the end, the application displays a report and saves the session when it contains answers.
 
-### Run the application
+### Run tests
 
-From the project root:
+From the project root, use the project's `unittest` test suite:
 
-``` powershell
-cd app
-python main.py
+```powershell
+$env:PYTHONPATH = "app"
+python -m unittest discover -s tests -v
 ```
 
-The application should display its welcome header, ask for your name,
-and prompt you to choose an interview type:
+## Application workflow
 
-1.  Technical
-2.  Behavioral
-3.  Leadership
+This diagram describes the main user-facing flow and the supporting services. Mermaid diagrams are rendered automatically by GitHub when viewed in a Markdown README.
 
-Answer each question when prompted. The evaluator provides feedback, and
-the application displays a report at the end.
-
-If you want to return to the project root afterward:
-
-``` powershell
-cd ..
-```
-
-### Common issues
-
--   **`ModuleNotFoundError`**: confirm that the virtual environment is
-    active and that the selected Python interpreter is
-    `.venv\Scripts\python.exe`. Reinstall `openai` and `python-dotenv`
-    in that environment if necessary.
--   **`OPENAI_API_KEY is not configured`**: confirm that `.env` is in
-    the project root and contains `OPENAI_API_KEY=...`; use
-    `USE_MOCK_AI=true` if you do not need real AI.
--   **API quota or credit errors**: these are API-account billing/credit
-    issues, not Python syntax errors. Switch back to `USE_MOCK_AI=true`
-    while developing.
--   **Invalid interview selection**: select one of the displayed
-    options.
-
-------------------------------------------------------------------------
-
-## 2. Phase 1 --- Python Interview Engine
-
-### Goal
-
-Build a complete command-line interview practice flow. A user chooses a
-question category, answers questions one at a time, receives feedback,
-and gets a summary report.
-
-### How the first phase works
-
-1.  **Start the application.** `main.py` displays the welcome header and
-    collects the user's name.
-2.  **Choose an interview type.** The user selects technical,
-    behavioral, or leadership questions.
-3.  **Create the evaluator.** `evaluator_factory.py` reads `USE_MOCK_AI`
-    and chooses either `MockEvaluator` or `AIEvaluator`.
-4.  **Load the questions.** `questions.py` stores the questions grouped
-    by interview type.
-5.  **Run the interview.** `run_interview.py` loops over the questions,
-    displays each one, and collects the user's response.
-6.  **Evaluate each answer.** The evaluator returns scores for grammar,
-    vocabulary, clarity, fluency, and relevance, along with strengths,
-    improvements, and a suggested better answer.
-7.  **Build the session.** `models.py` defines the `Evaluation`,
-    `Answer`, and `InterviewSession` data models. The interview flow
-    stores each evaluated answer in the session.
-8.  **Display feedback and the final report.** `run_interview.py` shows
-    per-answer feedback, while `report.py` calculates and displays the
-    overall and per-question scores.
-
-### Main domain models
-
--   **`Evaluation`**: the scores and written feedback for one answer.
--   **`Answer`**: the interview question, the user's response, and its
-    evaluation.
--   **`InterviewSession`**: the interview type and the collection of
-    completed answers.
-
-These models give the application a consistent structure for passing
-data between modules instead of relying on unrelated dictionaries.
-
-### Phase 1 definition of done
-
-Phase 1 is complete when the application can:
-
--   Run a complete interview with mock evaluation and no API credits.
--   Support all three interview categories.
--   Store each response and its evaluation in an `InterviewSession`.
--   Show useful per-answer feedback and a final score report.
--   Handle invalid input and evaluation errors without exposing secrets.
--   Use the real AI evaluator when API configuration and credits are
-    available.
-
-------------------------------------------------------------------------
-
-## 3. Architecture used in Phase 1
-
-The project uses a small layered design with **separation of concerns**,
-**dependency injection**, and a **Protocol-based evaluator contract**.
-It borrows ideas from Hexagonal/Clean Architecture, but it is
-intentionally not a full implementation of either architecture.
-
-### Architecture diagram
-
-``` mermaid
+```mermaid
 flowchart TD
-    USER[User]
-    MAIN[main.py<br/>Application entry point]
-    FLOW[run_interview.py<br/>CLI interaction and interview loop]
-    QUESTIONS[questions.py<br/>Question bank]
-    MODELS[models.py<br/>Evaluation, Answer, InterviewSession]
-    REPORT[report.py<br/>Score calculations and output]
-    FACTORY[evaluator_factory.py<br/>Select implementation]
-    PORT[evaluator.py<br/>Evaluator Protocol]
-    MOCK[mock_evaluator.py<br/>Predictable mock feedback]
-    AI[ai_evaluator.py<br/>OpenAI integration]
-
-    USER --> MAIN
-    MAIN --> FACTORY
-    MAIN --> FLOW
-    FLOW --> QUESTIONS
-    FLOW --> EVALUATOR[Selected Evaluator]
-    EVALUATOR -. contract described by .-> PORT
-    PORT -. implemented by .-> MOCK
-    PORT -. implemented by .-> AI
-    FACTORY --> MOCK
-    FACTORY --> AI
-    FLOW --> MODELS
-    FLOW --> REPORT
-    REPORT --> MODELS
-    SERVICE[interview_service.py<br/>Not currently wired into the live CLI flow]
-    SERVICE -. intended to use .-> PORT
-    SERVICE -. creates .-> MODELS
+    U([User]) --> M[app/main.py]
+    M --> MENU{Main menu}
+    MENU -->|Start interview| CFG[Configure category, difficulty, and question count]
+    CFG --> FACTORY[Create evaluator]
+    FACTORY --> MODE{Evaluation mode}
+    MODE -->|Mock| MOCK[Mock evaluator]
+    MODE -->|AI| AI[AI evaluator / OpenAI API]
+    MOCK --> LOOP[Run interview]
+    AI --> LOOP
+    LOOP --> Q[Select and display question]
+    Q --> A[User answers by text or audio]
+    A --> TRANSCRIBE{Audio input?}
+    TRANSCRIBE -->|Yes| WHISPER[Local faster-whisper transcription]
+    TRANSCRIBE -->|No| RESPONSE[Answer text]
+    WHISPER --> RESPONSE
+    RESPONSE --> EVAL[Evaluate answer]
+    EVAL --> FEEDBACK[Scores, strengths, improvements, better answer]
+    FEEDBACK --> MORE{More questions?}
+    MORE -->|Yes| Q
+    MORE -->|No| SESSION[Build InterviewSession]
+    SESSION --> REPORT[Display final report]
+    REPORT --> SAVE[Save session to JSON history]
+    SAVE --> MENU
+    MENU -->|View history| HISTORY[Load saved sessions]
+    HISTORY --> SELECT[Choose a past interview]
+    SELECT --> REPORT
+    MENU -->|Exit| END([Exit])
 ```
 
-### Responsibilities and architectural reasoning
+## Project structure
 
-  -----------------------------------------------------------------------------
-  Module                   Responsibility       Why it exists
-  ------------------------ -------------------- -------------------------------
-  `main.py`                Entry point and      Keeps application startup and
-                           dependency wiring    object creation in one place.
+The project uses feature-oriented modules to keep related behavior together. The names below describe the current organization at a high level; check the repository for the exact files in your working copy.
 
-  `run_interview.py`       User interaction and Owns the sequence of displaying
-                           interview loop       questions, collecting
-                                                responses, and showing
-                                                feedback.
+```text
+ai-interview-coach/
+├── app/
+│   ├── main.py
+│   ├── audio/             # Audio recording/transcription
+│   ├── evaluation/        # Evaluator contract, factory, mock and AI adapters
+│   ├── history/           # Session repository and JSON persistence
+│   ├── interview/         # Models, question bank, prompts and interview flow
+│   ├── reports/            # Interview report presentation
+│   └── use_cases/          # Application use cases, including history retrieval
+├── data/                   # Persisted interview sessions (created at runtime)
+├── tests/                  # unittest suite
+├── .env                    # Local configuration; do not commit
+└── README.md
+```
 
-  `questions.py`           Static question bank Keeps question content separate
-                                                from interview logic.
+## Architecture and design principles
 
-  `models.py`              Domain data          Gives evaluations, answers, and
-                           structures           sessions consistent types.
+The project applies selected ideas from Clean/Hexagonal Architecture without trying to implement every pattern prematurely.
 
-  `evaluator.py`           `Evaluator` Protocol Defines the behavior any
-                                                evaluator must provide:
-                                                `evaluate(question, answer)`.
+- **Separation of concerns:** interview interaction, evaluation, transcription, persistence, and reporting live in separate modules.
+- **Dependency inversion:** the application depends on evaluator behavior defined by a contract rather than being tightly coupled to one AI provider.
+- **Factory pattern:** the evaluator factory selects the mock or real AI implementation based on configuration.
+- **Dependency injection:** services receive their dependencies rather than constructing every dependency internally.
+- **Repository pattern:** `SessionRepository` defines the persistence operations, while `JsonSessionRepository` stores and retrieves sessions as JSON.
+- **Use cases:** application actions such as retrieving interview history are represented separately from CLI input/output.
+- **Domain models:** `Evaluation`, `Answer`, and `InterviewSession` represent evaluation feedback, one answer, and a complete session.
+- **Testability:** mock evaluation and temporary files make it possible to test behavior without requiring live API calls or modifying real session history.
 
-  `evaluator_factory.py`   Evaluator selection  Chooses mock or real AI
-                                                implementation from
-                                                configuration.
+## Evaluation data
 
-  `mock_evaluator.py`      Mock implementation  Makes development and testing
-                                                possible without API calls or
-                                                credits.
+Each evaluated answer includes scores for:
 
-  `ai_evaluator.py`        Real AI integration  Calls the AI service and
-                                                converts its response into an
-                                                `Evaluation`.
+- Grammar
+- Vocabulary
+- Clarity
+- Fluency
+- Relevance
 
-  `interview_service.py`   Answer-processing    Represents the business
-                           service              operation of evaluating one
-                                                response and returning an
-                                                `Answer`; it should be used
-                                                consistently if wired into the
-                                                interview flow.
+It also includes strengths, improvement suggestions, and a suggested stronger answer. A session groups the questions, responses, and evaluations so that the same information can be displayed immediately or reloaded from history later.
 
-  `report.py`              Reporting            Calculates scores and presents
-                                                the session summary.
-  -----------------------------------------------------------------------------
+## Audio transcription notes
 
-### Core principles
+The local transcription setup is intended for a Windows computer with limited memory and CPU-only or integrated graphics. The current lightweight configuration uses the `tiny.en` model, CPU inference, `int8` compute, a small number of CPU threads, and voice-activity detection. Transcription quality and speed depend on the recording quality and hardware. Audio transcription produces text; it should not be treated as a definitive or fully automated pronunciation assessment.
 
-**Separation of concerns**
+## Known limitations
 
-Each module should focus on a coherent responsibility. For example,
-`report.py` should calculate and display results rather than make API
-calls.
+- The question bank needs more questions per category and difficulty to support longer interviews consistently.
+- Mock evaluation is for development and predictable testing; it is not a substitute for meaningful AI feedback.
+- AI evaluation requires a valid API key and available API billing/credits.
+- Local speech recognition may mishear words, accents, or noisy recordings; review transcripts when accuracy matters.
+- This is currently a command-line application. A React/TypeScript interface is a possible future phase, not part of the current implementation.
 
-**Dependency injection**
+## Suggested roadmap
 
-The evaluator is created outside the code that uses it and passed in.
-This makes it possible to switch between mock and real evaluation
-without rewriting the interview workflow.
+The current milestone is complete enough to pause feature development and consolidate the project. When you resume, prioritize in this order:
 
-**Dependency inversion through a Protocol**
+1. **Documentation and repository hygiene:** keep setup instructions, architecture, and diagrams synchronized with the code; add a dependency file if the project does not already have one.
+2. **Question-bank coverage:** add and review more questions across categories and difficulty levels.
+3. **Quality and resilience:** expand tests around malformed history data, evaluator failures, and transcription failures; keep error messages actionable without leaking secrets.
+4. **Performance analytics:** summarize scores across saved sessions and surface recurring strengths and improvement areas.
+5. **Frontend:** once the Python workflow and application boundaries are stable, build a React/TypeScript interface that uses the same use cases and domain concepts.
 
-`Evaluator` describes the capability the application needs, not the
-details of a specific AI provider. `MockEvaluator` and `AIEvaluator`
-provide different implementations of that contract. Python's structural
-typing means they do not have to inherit from the Protocol explicitly to
-satisfy it.
-
-**Domain modeling**
-
-`Evaluation`, `Answer`, and `InterviewSession` represent the core
-concepts of the application. These models make the data flow explicit
-and easier to validate and test.
-
-**Keep architecture proportional to the problem**
-
-The project contains repository and use-case modules as architectural
-experiments. They are not required for the current in-memory
-command-line version, so do not add them to the execution flow until a
-real feature---such as persistent session history---requires them.
-
-### Current implementation note
-
-The reviewed project contains both `run_interview.py` and
-`interview_service.py`, and the service's batch-oriented
-`run(interview_type, responses)` interface does not match the
-interactive question-by-question flow in `run_interview.py`. The current
-CLI flow calls the evaluator directly. Treat this as a known integration
-inconsistency to resolve in code before claiming the service is part of
-the live execution path. The diagram above illustrates the intended
-conceptual roles, not a claim that every arrow is currently wired in the
-code.
-
-------------------------------------------------------------------------
-
-## Suggested next milestone
-
-Once Phase 1 runs consistently and its tests pass, Phase 2 can add audio
-input/transcription and persistent session history. Keep the evaluator
-contract and domain models stable where possible, and extend the
-application only when the new requirements justify it.
+Avoid adding architecture for its own sake. Build the next feature when it solves a clear user problem.
