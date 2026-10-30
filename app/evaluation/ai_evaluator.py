@@ -9,12 +9,13 @@ from openai import (
     RateLimitError,
 )
 from interview.models import Evaluation
+from config.settings import settings
 
 load_dotenv()
 
 class AIEvaluator:
     def __init__(self):
-        api_key = os.getenv("OPENAI_API_KEY")
+        api_key = os.getenv("OPENAI_API_KEY") | settings.openai_api_key
 
         if not api_key:
             raise ValueError("OPENAI_API_KEY is not configured.")

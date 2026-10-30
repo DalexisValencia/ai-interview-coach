@@ -3,8 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from app.history.json_session_repository import JsonSessionRepository
-from app.interview.models import Answer, Evaluation, InterviewSession
+from history.json_session_repository import JsonSessionRepository
+from interview.models import Answer, Evaluation, InterviewSession
 
 
 class TestJsonRepository(unittest.TestCase):

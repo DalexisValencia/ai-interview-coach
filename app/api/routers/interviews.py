@@ -1,3 +1,6 @@
+import asyncio
+import logging
+
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query, HTTPException, status, Depends
@@ -22,6 +25,8 @@ from interview.interview_service import InterviewService
 from interview.question_selector import QuestionSelector
 from use_cases.view_interview_history import get_interview_history
 
+# Initialize logger
+logger = logging.getLogger(__name__)
 
 # Lets us group related endpoints together before 
 # registering them with the main application
@@ -61,7 +66,7 @@ def create_interview(
     "/evaluate",
     response_model=EvaluationResponse,
 )
-def evaluate_answer(
+async def evaluate_answer(
     payload: AnswerEvaluationRequest,
     service: Annotated[
         InterviewService,
@@ -69,11 +74,16 @@ def evaluate_answer(
     ]
 ) -> EvaluationResponse:
     try:
-        answer = service.process_answers(
+        # Run the existing synchronous evaluation in a worker thread
+        # This prevents the blocking operation from blocking the event loop
+        answer = await asyncio.to_thread(
+            service.process_answers,
             question=payload.question,
             response=payload.answer,
         )
     except (RuntimeError, OSError) as error:
+        logger.exception("Failed to evaluate interview answer")
+        
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="The answer could not be evaluated right now.",
@@ -97,6 +107,9 @@ def evaluate_answer(
 def list_interview_history(
     repository: Annotated[
         SessionRepository,
+        # declares a dependency that FastAPI resolves
+        # when handling a request. It helps centralize object
+        # constructions and makes it easier to override dependencies during testing
         Depends(get_session_repository),
     ],
 ) -> InterviewHistoryResponse:
