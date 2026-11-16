@@ -18,6 +18,7 @@ class TestCalculateAverage(unittest.TestCase):
         session = InterviewSession(
             interview_type="technical",
             answers=[],
+            difficulty=None,
         )
 
         result = calculate_average(session)
@@ -45,6 +46,7 @@ class TestCalculateAverage(unittest.TestCase):
         session = InterviewSession(
             interview_type="technical",
             answers=[answer],
+            difficulty=None,
         )
 
         result = calculate_average(session)
@@ -82,6 +84,7 @@ class TestCalculateAverage(unittest.TestCase):
         session = InterviewSession(
             interview_type="technical",
             answers=answers,
+            difficulty=None,
         )
 
         result = calculate_average(session)
@@ -112,6 +115,7 @@ class TestShowReport(unittest.TestCase):
         session = InterviewSession(
             interview_type="technical",
             answers=[answer],
+            difficulty=None,
         )
 
         output = StringIO()
@@ -130,6 +134,7 @@ class TestShowReport(unittest.TestCase):
         session = InterviewSession(
             interview_type="technical",
             answers=[],
+            difficulty=None,
         )
 
         output = StringIO()

@@ -81,5 +81,6 @@ class JsonSessionRepository:
         return InterviewSession(
             interview_type=data["interview_type"],
             answers=answers,
+            difficulty=data.get("difficulty"),
         )
         

@@ -22,7 +22,8 @@ class  StartInterview:
         
         session = InterviewSession(
             interview_type=interview_type,
-            answers=[]
+            answers=[],
+            difficulty=None
         )
         
         return session

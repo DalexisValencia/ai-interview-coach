@@ -24,4 +24,5 @@ class Answer:
 class InterviewSession:
     interview_type: str
     answers: list[Answer]
+    difficulty: str | None = None
     

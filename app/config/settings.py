@@ -18,6 +18,8 @@ class Settings(BaseSettings):
         env_file_enconding="utf-8",
         extra="ignore"
     )
+    
+    database_url: str | None = None
 
 # Creates one settings instance that other modules can import 
 settings = Settings()

@@ -85,7 +85,8 @@ def run_interview(
     
     session = InterviewSession(
         interview_type= config.category,
-        answers=[]
+        answers=[],
+        difficulty=config.difficulty,
     )
     
     transcriber = WhisperTranscriber()
@@ -114,29 +115,5 @@ def run_interview(
     
             session.answers.append(answer)
             _show_feedback(answer)
-    
-    
-    """
-    if interview_type not in QUESTIONS:
-        raise ValueError(
-            f"Unknown interview type: {interview_type}"
-        )
-    
-    questions = QUESTIONS[interview_type]
-    
-    if questions is None:
-        raise ValueError(
-            f"Unknown interview type: {interview_type}"
-        )
-    
-    session = InterviewSession(
-        interview_type=interview_type,
-        answers=[]
-    )
-    
-    
-    
-    
-    """
 
     return session

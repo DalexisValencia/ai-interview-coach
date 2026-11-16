@@ -102,19 +102,19 @@ async def evaluate_answer(
 
 @router.get(
     "/history",
-    response_model=InterviewHistoryResponse,
+    #response_model=InterviewHistoryResponse,
 )
 def list_interview_history(
-    repository: Annotated[
-        SessionRepository,
+    repository: SessionRepository = Depends(get_session_repository),
+    # repository: Annotated[
+        # SessionRepository,
         # declares a dependency that FastAPI resolves
         # when handling a request. It helps centralize object
         # constructions and makes it easier to override dependencies during testing
-        Depends(get_session_repository),
-    ],
+        # Depends(get_session_repository),
+    # ],
 ) -> InterviewHistoryResponse:
     sessions = get_interview_history(repository)
-    
     return InterviewHistoryResponse(
         sessions=[
             InterviewHistoryItem(
@@ -140,4 +140,3 @@ def list_interview_history(
             for session in sessions
         ]
     )
-    
